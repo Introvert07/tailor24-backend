@@ -11,6 +11,7 @@ const authRoutes = require('./routes/authRoutes');
 const catalogRoutes = require('./routes/catalogRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const showroomRoutes = require('./routes/showroomRoutes'); // <--- NEW: Showroom Routes
+const adminRoutes = require('./routes/adminRoutes');
 
 // Load environment variables
 dotenv.config();
@@ -40,6 +41,7 @@ app.use('/api/auth', authRoutes);       // Login/Register
 app.use('/api/catalog', catalogRoutes); // Products & Fabrics
 app.use('/api/orders', orderRoutes);    // Order Management
 app.use('/api/showrooms', showroomRoutes); // <--- NEW: Vidisha, Bhopal, Indore Locations
+app.use('/api/admin', adminRoutes);
 
 // 5. 404 HANDLER
 app.use((req, res, next) => {
