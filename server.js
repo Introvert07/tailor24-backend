@@ -11,7 +11,7 @@ const catalogRoutes = require('./routes/catalogRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const showroomRoutes = require('./routes/showroomRoutes');
 const adminRoutes = require('./routes/adminRoutes');
-const contactRoutes = require('./routes/contactRoutes'); // <--- ADDED: Contact Routes
+const contactRoutes = require('./routes/contactRoutes');
 const consultationRoutes = require('./routes/consultationRoutes');
 
 // Load environment variables
@@ -21,7 +21,18 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // 2. GLOBAL MIDDLEWARES
-app.use(cors());
+// Updated CORS to allow local dev and your future production domain
+app.use(cors({
+    origin: [
+        "http://localhost:3000", 
+        "http://localhost:5173", // Common Vite port
+        /\.vercel\.app$/,        // Allows all vercel subdomains
+        // "https://your-custom-domain.com" // Add your final domain here
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    credentials: true
+}));
+
 app.use(express.json({ limit: '10mb' })); 
 app.use(express.urlencoded({ extended: true }));
 
@@ -38,12 +49,12 @@ app.get('/health', (req, res) => {
 });
 
 // 4. API ROUTES
-app.use('/api/auth', authRoutes);       // Login/Register
-app.use('/api/catalog', catalogRoutes); // Products & Fabrics
-app.use('/api/orders', orderRoutes);    // Order Management
-app.use('/api/showrooms', showroomRoutes); // Vidisha, Bhopal, Indore Locations
+app.use('/api/auth', authRoutes);
+app.use('/api/catalog', catalogRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/showrooms', showroomRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api/contact', contactRoutes); // <--- ADDED: /api/contact/submit
+app.use('/api/contact', contactRoutes);
 app.use('/api/consultation', consultationRoutes);
 
 // 5. 404 HANDLER
@@ -56,16 +67,25 @@ app.use((req, res, next) => {
 // 6. GLOBAL ERROR MIDDLEWARE
 app.use(errorMiddleware);
 
-// 7. START SERVER & CONNECT DATABASE
+// 7. SERVER START & DB CONNECTION
+// Optimized for Vercel Serverless Functions
 const startServer = async () => {
-    await connectDB();
-
-    app.listen(PORT, () => {
-        console.log(`✨ Tailor24 Server running on port ${PORT}`);
-        console.log(`🔗 Health Check: http://localhost:${PORT}/health`);
-    });
+    try {
+        await connectDB();
+        
+        // Only run app.listen in local development
+        if (process.env.NODE_ENV !== 'production') {
+            app.listen(PORT, () => {
+                console.log(`✨ Tailor24 Local Server running on port ${PORT}`);
+                console.log(`🔗 Health Check: http://localhost:${PORT}/health`);
+            });
+        }
+    } catch (err) {
+        console.error("Failed to start server:", err);
+    }
 };
 
 startServer();
 
+// CRITICAL: Export app for Vercel
 module.exports = app;
