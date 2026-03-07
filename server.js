@@ -24,8 +24,11 @@ const PORT = process.env.PORT || 5000;
 // Updated CORS to allow local dev and your future production domain
 app.use(cors({
     origin: [
+       "https://tailor24.vercel.app/",
         "http://localhost:3000", 
-        "http://localhost:5173", // Common Vite port
+        "http://localhost:5173",
+         "http://localhost:5174",
+         // Common Vite port
         /\.vercel\.app$/,        // Allows all vercel subdomains
         // "https://your-custom-domain.com" // Add your final domain here
     ],
