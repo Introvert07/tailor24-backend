@@ -4,7 +4,12 @@ const {
     getAdminDashboard, 
     updateOrderStatus, 
     cancelOrder,
-    deleteUser 
+    deleteUser,
+    getInquiries,           // ← add
+  updateInquiryStatus,    // ← add
+  deleteInquiry, 
+  updateConsultationStatus,
+    deleteConsultation
 } = require('../controllers/adminController');
 const auth = require('../middleware/authMiddleware');
 
@@ -35,5 +40,9 @@ router.put('/order-status', auth, adminOnly, updateOrderStatus);
 // @access  Private (Admin/Staff)
 router.put('/order-cancel', auth, adminOnly, cancelOrder);
 router.delete('/user/:userId', auth, adminOnly, deleteUser);
+router.get('/inquiries',                    auth, adminOnly, getInquiries);
+router.put('/inquiry-status',               auth, adminOnly, updateInquiryStatus);
+router.delete('/inquiry/:inquiryId',        auth, adminOnly, deleteInquiry);
+router.delete('/consultation/:id', auth, adminOnly, deleteConsultation);
 
 module.exports = router;

@@ -1,4 +1,3 @@
-
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
@@ -10,8 +9,10 @@ const errorMiddleware = require('./middleware/errorMiddleware');
 const authRoutes = require('./routes/authRoutes');
 const catalogRoutes = require('./routes/catalogRoutes');
 const orderRoutes = require('./routes/orderRoutes');
-const showroomRoutes = require('./routes/showroomRoutes'); // <--- NEW: Showroom Routes
+const showroomRoutes = require('./routes/showroomRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const contactRoutes = require('./routes/contactRoutes'); // <--- ADDED: Contact Routes
+const consultationRoutes = require('./routes/consultationRoutes');
 
 // Load environment variables
 dotenv.config();
@@ -24,7 +25,7 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' })); 
 app.use(express.urlencoded({ extended: true }));
 
-// Static folder for uploaded images (Neckline samples, Fabric photos, etc.)
+// Static folder for uploaded images
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // 3. HEALTH CHECK ROUTE
@@ -40,8 +41,10 @@ app.get('/health', (req, res) => {
 app.use('/api/auth', authRoutes);       // Login/Register
 app.use('/api/catalog', catalogRoutes); // Products & Fabrics
 app.use('/api/orders', orderRoutes);    // Order Management
-app.use('/api/showrooms', showroomRoutes); // <--- NEW: Vidisha, Bhopal, Indore Locations
+app.use('/api/showrooms', showroomRoutes); // Vidisha, Bhopal, Indore Locations
 app.use('/api/admin', adminRoutes);
+app.use('/api/contact', contactRoutes); // <--- ADDED: /api/contact/submit
+app.use('/api/consultation', consultationRoutes);
 
 // 5. 404 HANDLER
 app.use((req, res, next) => {
