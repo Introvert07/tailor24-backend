@@ -4,8 +4,8 @@ const { ORDER_STATUS } = require('../constants/orderStatuses');
 const OrderSchema = new mongoose.Schema({
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     city: { type: String, required: true }, // Screen 1 Context
-    garmentType: { type: String, required: true }, // e.g., "Blouse"
-    
+    garmentType: { type: String, required: true }, 
+
     // Screens 5-8: Customization Selections
     customization: {
         structure: { sleeveType: String, fit: String },
@@ -19,14 +19,20 @@ const OrderSchema = new mongoose.Schema({
         source: { type: String, enum: ['TAILOR24', 'CUSTOMER_PROVIDED'], required: true },
         fabricId: { type: mongoose.Schema.Types.ObjectId, ref: 'Fabric' },
         color: String,
-        notes: String, // Embroidery or piping notes
+        notes: String, 
     },
 
-    // Screens 13-15: Logistics
+    // Screens 13-15: Logistics & Address
+    address: {
+        street: { type: String, required: true },
+        landmark: String,
+        pincode: { type: String, required: true },
+        state: { type: String, default: 'Madhya Pradesh' } // Defaulting based on your HQ
+    },
     measurements: {
         method: { type: String, enum: ['HOME', 'SHOWROOM', 'SAVED'] },
         fabricHandling: { type: String, enum: ['PICKUP', 'WALK_IN'] },
-        appointmentDate: Date // For home measurement or fabric pickup
+        appointmentDate: Date 
     },
 
     // Management & Tracking
@@ -35,7 +41,7 @@ const OrderSchema = new mongoose.Schema({
         enum: Object.values(ORDER_STATUS), 
         default: ORDER_STATUS.CREATED 
     },
-    consultantNotes: String, // Screen 16 Verification
+    consultantNotes: String, 
     timeline: [{
         status: String,
         note: String,
