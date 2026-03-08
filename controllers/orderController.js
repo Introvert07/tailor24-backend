@@ -1,7 +1,7 @@
 const Order = require('../models/Order');
 const { ORDER_STATUS } = require('../constants/orderStatuses');
 
-// Screen 15: Create Order (Initial Submission)
+// Screen 15: Create Order
 exports.createOrder = async (req, res) => {
     try {
         const { 
@@ -10,7 +10,8 @@ exports.createOrder = async (req, res) => {
             customization, 
             fabric, 
             measurements, 
-            address, // New: Extracted from Screen 15 payload
+            address,
+            phone,
             totalPrice 
         } = req.body;
 
@@ -21,7 +22,8 @@ exports.createOrder = async (req, res) => {
             customization,
             fabric,
             measurements,
-            address, // Saving the street, pincode, and landmark
+            address,
+            phone,
             totalPrice,
             status: ORDER_STATUS.CREATED,
             timeline: [{ 
@@ -41,24 +43,17 @@ exports.createOrder = async (req, res) => {
     }
 };
 
-// Screen 16: Consultant Verification (The Human Layer)
+// Screen 16: Consultant Verification
 exports.verifyOrder = async (req, res) => {
     try {
         const { orderId } = req.params;
-        const { 
-            consultantNotes, 
-            approvedDesign, 
-            updatedAddress, // Optional: in case address is corrected over call
-            estimatedDeliveryDate 
-        } = req.body;
+        const { consultantNotes, approvedDesign, updatedAddress, estimatedDeliveryDate } = req.body;
 
         const order = await Order.findById(orderId);
         if (!order) return res.status(404).json({ msg: 'Order not found' });
 
         order.status = ORDER_STATUS.VERIFIED;
         order.consultantNotes = consultantNotes;
-        
-        // Consultant might tweak design or address specs after the consultation call
         if (approvedDesign) order.customization = approvedDesign; 
         if (updatedAddress) order.address = updatedAddress; 
         
@@ -75,10 +70,9 @@ exports.verifyOrder = async (req, res) => {
     }
 };
 
-// Screen 17: Track Order (User View)
+// Screen 17: Get All My Orders
 exports.getMyOrders = async (req, res) => {
     try {
-        // Populating fabric details if the user needs to see what they picked
         const orders = await Order.find({ userId: req.user.id })
             .populate('fabric.fabricId', 'name material pricePerMeter')
             .sort({ createdAt: -1 });
@@ -88,7 +82,8 @@ exports.getMyOrders = async (req, res) => {
     }
 };
 
-// Internal/Admin: Get Single Order Details
+// ✅ FIXED: Get Single Order — with ownership check so customers
+// can only view their own orders (not any order by ID)
 exports.getOrderById = async (req, res) => {
     try {
         const order = await Order.findById(req.params.id)
@@ -96,25 +91,34 @@ exports.getOrderById = async (req, res) => {
             .populate('fabric.fabricId');
             
         if (!order) return res.status(404).json({ msg: 'Order not found' });
+
+        // Security: customers can only see their own orders
+        // Admins/consultants can see all
+        const isOwner = order.userId._id.toString() === req.user.id;
+        const isStaff = ['admin', 'consultant', 'staff'].includes(req.user.role);
+
+        if (!isOwner && !isStaff) {
+            return res.status(403).json({ msg: 'Access denied' });
+        }
+
         res.json(order);
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
 };
 
-// Internal: Update Status (For moving to Stitching, QC, Delivery)
+// Internal: Update Status
 exports.updateOrderStatus = async (req, res) => {
     try {
         const { status, note } = req.body;
         
-        // Find order and push to timeline in one atomic operation
         const order = await Order.findByIdAndUpdate(
             req.params.id,
             { 
-                status: status,
+                status,
                 $push: { 
                     timeline: { 
-                        status: status, 
+                        status, 
                         note: note || `Order moved to ${status}`, 
                         timestamp: new Date() 
                     } 
